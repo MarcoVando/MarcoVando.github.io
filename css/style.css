@@ -271,10 +271,30 @@ margin-bottom:4px;
 font-size:0.85em;
 line-height:1.4;
 color:var(--text);
+margin-top:8px;
+}
+
+.card-description.collapsed{
 display:-webkit-box;
 -webkit-box-orient:vertical;
 -webkit-line-clamp:3;
 overflow:hidden;
+}
+
+.card-description.expanded{
+display:block;
+}
+
+.read-more-btn{
+background:none;
+border:none;
+color:var(--accent);
+cursor:pointer;
+font-size:0.85em;
+padding:4px 0;
+margin-top:4px;
+text-decoration:underline;
+text-underline-offset:3px;
 }
 
 .card-description p{

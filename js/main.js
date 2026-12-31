@@ -51,27 +51,29 @@ function loadMarkdownList(fileList, containerId){
                 const title = data.title || "Untitled";
                 const date = data.date || "";
                 const image = data.image || "";
-                const isNews = containerId === "newsGrid";
-                const card = document.createElement("div");
-                card.className = isNews ? "news-card" : "project-card";
+const isNews = containerId === "newsGrid";
+const card = document.createElement("div");
+card.className = isNews ? "news-card" : "project-card";
 
-                let imgHTML;
-                if(image){
-                    imgHTML = `<img src="${image}" alt="${title}" loading="lazy">`;
-                } else {
-                    imgHTML = `<div class="card-img-placeholder"></div>`;
-                }
+let imgHTML;
+if(image){
+    imgHTML = `<img src="${image}" alt="${title}" loading="lazy">`;
+} else {
+    imgHTML = `<div class="card-img-placeholder"></div>`;
+}
 
-                card.innerHTML = `
-                    ${imgHTML}
-                    <div class="card-content">
-                        <h3>${title}</h3>
-                        ${date ? `<p class="card-date">${date}</p>` : ""}
-                        <div class="card-description">${htmlBody}</div>
-                    </div>
-                `;
-                container.appendChild(card);
-                loaded++;
+const contentId = `md-content-${containerId}-${i}`;
+card.innerHTML = `
+    ${imgHTML}
+    <div class="card-content">
+        <h3>${title}</h3>
+        ${date ? `<p class="card-date">${date}</p>` : ""}
+        <div class="card-description collapsed" id="${contentId}">${htmlBody}</div>
+        <button class="read-more-btn" data-target="${contentId}" onclick="toggleExpand(this)">Read more</button>
+    </div>
+`;
+container.appendChild(card);
+loaded++;
             })
             .catch(()=>{
                 loaded++;
@@ -88,12 +90,17 @@ function collapseHTML(text, id){
     `;
 }
 
-function toggleExpand(arrowEl){
-    const contentId = arrowEl.getAttribute("data-target");
+function toggleExpand(el){
+    const contentId = el.getAttribute("data-target");
     const content = document.getElementById(contentId);
     if(content){
         content.classList.toggle("collapsed");
-        arrowEl.classList.toggle("expanded");
+        content.classList.toggle("expanded");
+        if(el.tagName === "BUTTON"){
+            el.textContent = content.classList.contains("collapsed") ? "Read more" : "Show less";
+        } else {
+            el.classList.toggle("expanded");
+        }
     }
 }
 
