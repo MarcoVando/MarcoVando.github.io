@@ -55,21 +55,18 @@ const isNews = containerId === "newsGrid";
 const card = document.createElement("div");
 card.className = isNews ? "news-card" : "project-card";
 
-let imgHTML;
+let imgHTML = "";
 if(image){
-    imgHTML = `<img src="${image}" alt="${title}" loading="lazy">`;
-} else {
-    imgHTML = `<div class="card-img-placeholder"></div>`;
+    imgHTML = `<img src="${image}" alt="${title}" loading="lazy" class="card-thumb">`;
 }
 
-const contentId = `md-content-${containerId}-${i}`;
 card.innerHTML = `
     ${imgHTML}
     <div class="card-content">
         <h3>${title}</h3>
         ${date ? `<p class="card-date">${date}</p>` : ""}
-        <div class="card-description collapsed" id="${contentId}">${htmlBody}</div>
-        <button class="read-more-btn" data-target="${contentId}" onclick="toggleExpand(this)">Read more</button>
+        <div class="card-description">${htmlBody}</div>
+        <a class="read-full-link" href="post.html?file=${encodeURIComponent(path)}">Read full post &rarr;</a>
     </div>
 `;
 container.appendChild(card);
@@ -197,72 +194,120 @@ EXPERIENCE.forEach((item, i)=>{
     container.innerHTML = html;
 }
 
-PROJECTS.forEach(project=>{
-    $("projectGrid").innerHTML += `
-    <div class="project-card">
-        <img src="${project.image}">
-        <div class="project-content">
-            <h3>${project.title}</h3>
-            <p>${project.description}</p>
-        </div>
-    </div>
-    `;
-});
+// Markdown-driven projects rendered via loadMarkdownList(PROJECTS_FILES, "projectGridMarkdown")
 
-NEWS.forEach(item=>{
-    $("newsTimeline").innerHTML += `
-        <div class="timeline-item">
-            <strong>${item.date}</strong>
-            <p>${item.text}</p>
-        </div>
-    `;
-});
+// News rendered via loadMarkdownList(NEWS_FILES, "newsGrid") above
 
-const years = [...new Set(PUBLICATIONS.map(p=>p.year))]
-.sort((a,b)=>b-a);
-
-$("publicationFilters").innerHTML =
-`<button class="filter-btn" onclick="renderPubs('all')">All</button>` +
-years.map(y =>
-`<button class="filter-btn" onclick="renderPubs(${y})">${y}</button>`
-).join("");
-
-function renderPubs(year){
-
-const list =
-year === "all"
-? PUBLICATIONS
-: PUBLICATIONS.filter(p=>p.year===year);
-
-$("publicationList").innerHTML = "";
-
-list.forEach(pub=>{
-
-$("publicationList").innerHTML += `
-<div class="pub-card">
-
-<img src="${pub.image}">
-
-<div>
-<h3>${pub.title}</h3>
-
-<p>${pub.authors}</p>
-
-<p>${pub.venue}</p>
-
-<p>
-<a href="${pub.paper}">Paper</a> |
-<a href="${pub.code}">Code</a> |
-<a href="${pub.project}">Project</a>
-</p>
-</div>
-
-</div>
-`;
-});
+// ── BibTeX parser ──
+function parseBibTeX(text){
+    const entries = [];
+    // Match @type{key, ... } handling nested braces
+    const entryRegex = /@(\w+)\{[^,]+,\s*([\s\S]*?)\n\}/g;
+    let m;
+    while((m = entryRegex.exec(text)) !== null){
+        const body = m[2];
+        const entry = {};
+        // Parse fields handling nested braces
+        let i = 0;
+        while(i < body.length){
+            // skip whitespace and commas
+            while(i < body.length && (body[i] === ' ' || body[i] === '\n' || body[i] === '\t' || body[i] === ',')){
+                i++;
+            }
+            if(i >= body.length) break;
+            // read field name
+            let fieldName = '';
+            while(i < body.length && body[i] !== '=' && body[i] !== ' ' && body[i] !== '\n' && body[i] !== '\t'){
+                fieldName += body[i];
+                i++;
+            }
+            fieldName = fieldName.trim().toLowerCase();
+            // skip to =
+            while(i < body.length && (body[i] === ' ' || body[i] === '\t' || body[i] === '\n')){
+                i++;
+            }
+            if(i >= body.length || body[i] !== '=') break;
+            i++; // skip =
+            // skip whitespace
+            while(i < body.length && (body[i] === ' ' || body[i] === '\t' || body[i] === '\n')){
+                i++;
+            }
+            if(i >= body.length) break;
+            // read value
+            let value = '';
+            if(body[i] === '{'){
+                i++; // skip opening brace
+                let depth = 1;
+                while(i < body.length && depth > 0){
+                    if(body[i] === '{') depth++;
+                    else if(body[i] === '}') depth--;
+                    if(depth > 0) value += body[i];
+                    i++;
+                }
+            } else if(body[i] === '"'){
+                i++; // skip opening quote
+                while(i < body.length && body[i] !== '"'){
+                    value += body[i];
+                    i++;
+                }
+                i++; // skip closing quote
+            }
+            if(fieldName && value){
+                entry[fieldName] = value.trim();
+            }
+        }
+        if(entry.title){
+            entries.push(entry);
+        }
+    }
+    return entries;
 }
 
-renderPubs("all");
+// Load publications from my-pub.bib
+fetch("my-pub.bib")
+    .then(r => r.text())
+    .then(text => {
+        const pubs = parseBibTeX(text);
+        // sort by year descending
+        pubs.sort((a,b) => (parseInt(b.year)||0) - (parseInt(a.year)||0));
+
+        const years = [...new Set(pubs.map(p => p.year))].sort((a,b) => b - a);
+
+        $("publicationFilters").innerHTML =
+            `<button class="filter-btn" onclick="renderPubs('all')">All</button>` +
+            years.map(y => `<button class="filter-btn" onclick="renderPubs('${y}')">${y}</button>`).join("");
+
+        function renderPubs(year){
+            const list = year === "all" ? pubs : pubs.filter(p => p.year === year);
+            $("publicationList").innerHTML = "";
+list.forEach(pub => {
+    const authors = pub.author || "";
+    const journal = pub.journal || pub.publisher || "";
+    const vol = pub.volume ? `vol. ${pub.volume}` : "";
+    const pages = pub.pages ? `, pp. ${pub.pages}` : "";
+    const year = pub.year || "";
+    const url = pub.url || (pub.doi ? `https://doi.org/${pub.doi}` : "#");
+    const img = pub.logo || pub.image || "";
+    const imgHTML = img ? `<img src="${img}" alt="" class="card-thumb" loading="lazy">` : "";
+    $("publicationList").innerHTML += `
+        <div class="pub-card">
+            ${imgHTML}
+            <div>
+                <h3>${pub.title}</h3>
+                <p class="pub-authors">${authors}</p>
+                <p class="pub-venue">${journal}${vol ? ', ' + vol : ''}${pages}${year ? ', ' + year : ''}</p>
+                <p><a href="${url}" target="_blank" rel="noopener">Link</a></p>
+            </div>
+        </div>
+    `;
+});
+        }
+
+        renderPubs("all");
+    })
+    .catch(() => {
+        $("publicationList").innerHTML = "<p>Could not load publications.</p>";
+    });
 
 const toggle = $("themeToggle");
 

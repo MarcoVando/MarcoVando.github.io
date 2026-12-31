@@ -3,8 +3,8 @@
 [] news page first one on top of the page
 [x] add logo to instit and companies
 [x] descript for each role (edu and exp) is collapsable
-[] add line that connects edu and experiences as in linkedin
+[x] add line that connects edu and experiences as in linkedin
 [] add tags in each card of edu and exp
 [x] awards as a simple list, no boxes
 [] add licenses and certif
-[] Experience and Education should be a carusel so that they don't occupy too much space
+[] experience an deducaiton should also be carusels, 
