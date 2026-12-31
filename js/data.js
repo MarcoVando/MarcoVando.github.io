@@ -1,9 +1,9 @@
 const TEXT_COLLAPSE_LINES = 3;
 
 const NEWS_FILES = [
-    "news/paper-accepted.md",
-    "news/conference-talk.md",
-    "news/final-view-phd.md",
+    "_posts/paper-accepted.md",
+    "_posts/2026-05-11-conferencetalk.md",
+    "_posts/final-view-phd.md",
 ];
 
 const PROJECTS_FILES = [
