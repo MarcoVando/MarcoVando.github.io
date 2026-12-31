@@ -3,7 +3,7 @@
 [] news page first one on top of the page
 [x] add logo to instit and companies
 [x] descript for each role (edu and exp) is collapsable
-[] add linethat connects edu and experiences as in linkedin
+[] add line that connects edu and experiences as in linkedin
 [] add tags in each card of edu and exp
 [x] awards as a simple list, no boxes
 [] add licenses and certif

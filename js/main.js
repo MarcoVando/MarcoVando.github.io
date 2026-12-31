@@ -136,6 +136,9 @@ $("cvLink").href = SITE.cv;
 loadMarkdownList(NEWS_FILES, "newsGrid");
 loadMarkdownList(PROJECTS_FILES, "projectGridMarkdown");
 
+$("educationContent").classList.add("timeline-list");
+$("experienceContent").classList.add("timeline-list");
+
 EDUCATION.forEach((item, i)=>{
     const id = `edu-text-${i}`;
     $("educationContent").innerHTML += `
