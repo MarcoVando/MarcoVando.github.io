@@ -248,8 +248,8 @@ color:#6b7280;
 margin-bottom:4px;
 }
 
-.card-header p:first-of-type{
-margin-top:2px;
+.collapsible-content p{
+white-space:pre-line;
 }
 
 .card-description{
